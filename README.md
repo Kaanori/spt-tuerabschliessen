@@ -1,13 +1,15 @@
-# TuerAbschliessen (lock door)
+# TuerAbschliessen (Lock Doors)
 
-> **Now part of [Kaan's QoL](https://github.com/Kaanori/spt-kaansqol)** – this module is included there (with your settings migrated automatically). This stand-alone version is no longer updated.
+> Also included in **[Kaan's QoL](https://github.com/Kaanori/spt-kaansqol)** (with your settings migrated automatically). Use either the stand-alone mod or Kaan's QoL, not both.
 
-Adds the entry **"Abschliessen"** (lock) to the door menu. A door that you
+Adds the entry **"Lock"** to the door menu. A door that you
 unlocked with the key and then closed again can be locked once more.
 
 Since 1.1.0, an optional setting (off by default) also lets you lock doors
 that have no keyhole, and bots can no longer get through a door you locked.
 Since 1.1.1, locking sounds like unlocking and uses the same hand animation.
+Since 1.2.0, all settings, menu entries and log messages are in English; your old
+settings are taken over automatically.
 
 ## How this mod was made (AI disclosure)
 
@@ -23,7 +25,7 @@ bug, please open an [issue](https://github.com/Kaanori/spt-tuerabschliessen/issu
 
 ## Installation
 
-1. Download `TuerAbschliessen-1.1.1.zip` from the [Releases](https://github.com/Kaanori/spt-tuerabschliessen/releases) page.
+1. Download `TuerAbschliessen-1.2.0.zip` from the [Releases](https://github.com/Kaanori/spt-tuerabschliessen/releases) page.
 2. Extract it **into your SPT game folder** (the folder that contains `EscapeFromTarkov.exe`).
    The ZIP already has the right layout; the mod ends up in `BepInEx/plugins/`.
    On Windows, make sure "Extract All" does not add an extra subfolder.
@@ -33,20 +35,24 @@ bug, please open an [issue](https://github.com/Kaanori/spt-tuerabschliessen/issu
 
 Delete the mod's files from `BepInEx/plugins/` (settings: `BepInEx/config/` for client mods) and restart the game.
 
-## Settings (F12 -> Tuer abschliessen)
+## Settings (F12 -> Lock Doors)
 
 | Setting | Default | Meaning |
-|--------------------|-----------------|-----------|
-| **Eingeschaltet** (enabled) | on | Show the entry |
-| **Schluessel noetig** (key required) | on | Off: any door with a lock works, even without a key |
-| **Beschriftung** (label) | `Abschliessen` | Text in the menu |
-| **Jede Tuer eintretbar** (every door kickable) | on | "Eintreten" (kick in) on every closed door, from any angle |
-| **Eintreten gelingt immer** (kicking in always succeeds) | on | No more failed kicks |
-| **Bots duerfen eintreten** (bots may kick in) | off | Bots only open doors normally |
-| **Auch Tueren ohne Schloss abschliessen** (also lock doors without a lock) | **off** | On: doors without a keyhole can be locked too (1.1.0) |
-| **Bots respektieren abgeschlossene Tueren** (bots respect locked doors) | on | No bot can unlock, open or kick in a door you locked (1.1.0) |
-| **Beschriftung Aufschliessen** (unlock label) | `Aufschliessen` | Menu text for unlocking a lockless door you locked |
-| **Protokoll** (log) | off | Write every action, and every refused bot attempt with its caller, to the BepInEx console |
+|---------|---------|---------|
+| **Enabled** | on | Show the entry |
+| **Key required** | on | Off: any door with a lock works, even without a key |
+| **Every door can be kicked in** | on | "Breach" on every closed door, from any angle |
+| **Kicking in always succeeds** | on | No more failed kicks |
+| **Bots may kick in doors** | off | Bots only open doors normally |
+| **Lock doors without a lock too** | **off** | On: doors without a keyhole can be locked too |
+| **Bots respect locked doors** | on | No bot can unlock, open or kick in a door you locked |
+| **Label lock** | `Lock` | Menu text for locking |
+| **Label unlock** | `Unlock` | Menu text for unlocking a lockless door you locked |
+| **Write log** | off | Write every action, and every refused bot attempt with its caller, to the BepInEx console |
+
+Coming from 1.1.1 or older: the old German entries (`Eingeschaltet`, `Schluessel noetig`, …)
+are read once, copied to the new English ones and removed from the config file. If you
+had kept the old default labels `Abschliessen`/`Aufschliessen`, you get `Lock`/`Unlock`.
 
 ## How it works
 
@@ -92,14 +98,14 @@ for every Scav. `MovementContext` belongs solely to the player character.
 
 ## Doors without a lock (1.1.0, src/Abgeschlossen.cs)
 
-Requested by a user on sp-mod.com. With **"Auch Tueren ohne Schloss
-abschliessen"** (off by default) the lock entry also appears on doors without
-a `KeyId`. Such a door opens again via the entry **"Aufschliessen"** (unlock)
+Requested by a user on sp-mod.com. With **"Lock doors without a lock
+too"** (off by default) the lock entry also appears on doors without
+a `KeyId`. Such a door opens again via the entry **"Unlock"**
 or by kicking it in.
 
 Why an entry of its own: the game offers nothing to unlock a locked door
 without a `KeyId` — `InteractionContextHelper.TryAddUnlock` returns at once
-when `KeyId` is empty, only "Breach" is left. "Aufschliessen" calls the
+when `KeyId` is empty, only "Breach" is left. "Unlock" calls the
 game's own `WorldInteractiveObject.Unlock()` (state back to Shut through the
 `DoorState` setter). It only shows up on doors you locked yourself
 (remembered per raid).
@@ -111,8 +117,8 @@ script drives or watches (`Switch.Door`, `HandlerInteractable`,
 `InteractiveProxy`, cutscenes, the Lighthouse keeper, quest events). Exit
 doors (`ExfiltrationDoor`) and car trunks (`Trunk`) are not a `Door` at all.
 
-If you turned **"Schluessel noetig"** off and locked a door with a lock but
-without its key, you get "Aufschliessen" there as well.
+If you turned **"Key required"** off and locked a door with a lock but
+without its key, you get "Unlock" there as well.
 
 ## Sound and hand animation (1.1.1, src/SchlossBedienung.cs)
 
@@ -135,7 +141,7 @@ Locking and unlocking now take the same path through
   hand after 1 s. When the hand reaches the lock, the cylinder turns as on
   unlocking (`LockHandle.OpenCoroutine`, same sound), then `Lock()` runs
   through the `DoorState` setter.
-- **Aufschliessen** (unlock; your door without a lock or without its key)
+- **Unlock** ( your door without a lock or without its key)
   with an `UnlockResult` without a key — exactly what the game builds itself
   in `WorldInteractiveObject.Interact(Unlock)`. From there on everything
   runs like a normal unlock, just without a key in the hand.
@@ -160,7 +166,7 @@ lock) until the raid ends or you open it yourself.
   `SetDoorState`, `Unlock`, `KickOpen` and the `CurrentAngle` setter (also
   `SlidingDoor`). Only a short permit lets a change through, and only YOUR
   player gets one (`MovementContext.StartInteraction` / `StartDoorBreak`
-  with `IsYourPlayer`), or choosing "Aufschliessen".
+  with `IsYourPlayer`), or choosing "Unlock".
 - ORBIT additionally gets a "no" from its own check
   `MultiStepAccess.CanForceUnlock` and treats the door like a power-locked
   one: no route is planned through it.
@@ -208,4 +214,4 @@ Bugs and questions: [GitHub issues](https://github.com/Kaanori/spt-tuerabschlies
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/Kaanori/spt-tuerabschliessen/blob/main/LICENSE).

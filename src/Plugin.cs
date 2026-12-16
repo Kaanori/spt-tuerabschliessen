@@ -54,6 +54,7 @@
 //  Einstellbar unter F12 -> Tuer abschliessen.
 // ---------------------------------------------------------------
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
@@ -66,7 +67,7 @@ using HarmonyLib;
 
 namespace TuerAbschliessen
 {
-	[BepInPlugin("com.kaan.tuerabschliessen", "Tuer abschliessen", "1.1.1")]
+	[BepInPlugin("com.kaan.tuerabschliessen", "Lock Doors", "1.2.0")]
 	// ORBIT nur, damit es vor uns geladen ist - Pflicht ist es nicht.
 	[BepInDependency(OrbitSperre.OrbitGuid, BepInDependency.DependencyFlags.SoftDependency)]
 	public class Plugin : BaseUnityPlugin
@@ -97,49 +98,49 @@ namespace TuerAbschliessen
 		{
 			Log = base.Logger;
 
-			An = base.Config.Bind("1. Allgemein", "Eingeschaltet", defaultValue: true,
-				"Zeigt den Eintrag zum Abschliessen im Tuermenue.");
+			// Seit 1.2.0 englisch. Alte deutsche Eintraege (bis 1.1.1) werden
+			// unten in EinstellungenUebernehmen() auf die neuen Namen gezogen.
+			An = base.Config.Bind("1. General", "Enabled", defaultValue: true,
+				"Shows the lock entry in the door menu.");
 
-			SchluesselNoetig = base.Config.Bind("1. Allgemein", "Schluessel noetig", defaultValue: true,
-				"An: nur mit dem passenden Schluessel in der Tasche. " +
-				"Aus: jede Tuer mit Schloss laesst sich abschliessen.");
+			SchluesselNoetig = base.Config.Bind("1. General", "Key required", defaultValue: true,
+				"On: only with the matching key in your inventory. "
+				+ "Off: every door with a lock can be locked.");
 
-			JedeTuerEintretbar = base.Config.Bind("1. Allgemein", "Jede Tuer eintretbar", defaultValue: true,
-				"An: \"Eintreten\" ist an jeder geschlossenen Tuer waehlbar - auch an\n"
-				+ "denen, die das Spiel dafuer nie vorgesehen hat, und egal aus\n"
-				+ "welchem Winkel du davorstehst.");
+			JedeTuerEintretbar = base.Config.Bind("1. General", "Every door can be kicked in", defaultValue: true,
+				"On: \"Breach\" (kick in) can be chosen on every closed door - even those the game never meant it for,\n"
+				+ "and no matter from which angle you stand in front of it.");
 
-			EintretenGelingtImmer = base.Config.Bind("1. Allgemein", "Eintreten gelingt immer", defaultValue: true,
-				"An: kein Fehltritt mehr. Ab Werk misslingt der Tritt immer, wenn\n"
-				+ "die Tuer zu dir hin aufgeht - dann trittst du sie ins Schloss\n"
-				+ "statt auf.");
+			EintretenGelingtImmer = base.Config.Bind("1. General", "Kicking in always succeeds", defaultValue: true,
+				"On: no more missteps. By default the kick always fails when the door opens towards you -\n"
+				+ "then you kick the lock instead of the door open.");
 
-			BotsTretenEin = base.Config.Bind("1. Allgemein", "Bots duerfen eintreten", defaultValue: false,
-				"Aus: Bots oeffnen Tueren nur noch normal und treten keine mehr ein.\n"
-				+ "An: Bots wuerfeln wie ab Werk (BREACH_CHANCE_100 ihrer Schwierigkeit).");
+			BotsTretenEin = base.Config.Bind("1. General", "Bots may kick in doors", defaultValue: false,
+				"Off: bots only open doors normally and no longer kick any in.\n"
+				+ "On: bots roll the dice as in the unmodified game (BREACH_CHANCE_100 of their difficulty).");
 
-			AuchOhneSchloss = base.Config.Bind("1. Allgemein", "Auch Tueren ohne Schloss abschliessen", defaultValue: false,
-				"An: auch gewoehnliche Tueren ohne Schluesselloch lassen sich abschliessen.\n"
-				+ "Ausgenommen bleiben Kartentueren, Strom-/Schalter-Tueren, Quest- und\n"
-				+ "Trigger-Tueren und Tueren, die das Spiel selbst verriegelt hat.\n"
-				+ "Wieder auf geht so eine Tuer ueber \"Aufschliessen\" oder Eintreten.");
+			AuchOhneSchloss = base.Config.Bind("1. General", "Lock doors without a lock too", defaultValue: false,
+				"On: ordinary doors without a keyhole can be locked as well.\n"
+				+ "Keycard doors, power/switch doors, quest and trigger doors and doors the game locked itself stay excluded.\n"
+				+ "Such a door opens again via \"Unlock\" or by kicking it in.");
 
-			BotsAussperren = base.Config.Bind("1. Allgemein", "Bots respektieren abgeschlossene Tueren", defaultValue: true,
-				"An: eine Tuer, die DU abgeschlossen hast, bekommt kein Bot auf - weder\n"
-				+ "aufschliessen noch oeffnen noch eintreten, auch nicht ueber ORBIT oder SAIN.\n"
-				+ "Gilt bis Raidende oder bis du sie selbst wieder aufmachst.");
+			BotsAussperren = base.Config.Bind("1. General", "Bots respect locked doors", defaultValue: true,
+				"On: a door YOU locked cannot be opened by any bot - neither unlock nor open nor kick in, "
+				+ "not even via ORBIT or SAIN.\n"
+				+ "Applies until the end of the raid or until you open it again yourself.");
 
-			Beschriftung = base.Config.Bind("2. Anzeige", "Beschriftung", "Abschliessen",
-				"Text des Menueeintrags. Das Spiel schickt Menuetexte durch seine " +
-				"Uebersetzungstabelle; steht der Text dort nicht drin, wird er " +
-				"unveraendert angezeigt - genau das ist hier gewollt.");
+			Beschriftung = base.Config.Bind("2. Display", "Label lock", "Lock",
+				"Text of the menu entry. The game sends menu texts through its translation table; "
+				+ "if the text is not in there it is shown unchanged - which is exactly what is wanted here.");
 
-			BeschriftungAuf = base.Config.Bind("2. Anzeige", "Beschriftung Aufschliessen", "Aufschliessen",
-				"Text des Menueeintrags an einer Tuer ohne Schloss, die du abgeschlossen hast.");
+			BeschriftungAuf = base.Config.Bind("2. Display", "Label unlock", "Unlock",
+				"Text of the menu entry on a door without a lock that you locked.");
 
-			Protokoll = base.Config.Bind("3. Diagnose", "Protokoll", defaultValue: false,
-				"Schreibt jede Abschliess-Aktion in die BepInEx-Konsole - und jeden\n"
-				+ "abgewiesenen Versuch eines Bots samt Aufrufer.");
+			Protokoll = base.Config.Bind("3. Diagnostics", "Write log", defaultValue: false,
+				"Writes every locking action to the BepInEx console - and every rejected attempt "
+				+ "of a bot including the caller.");
+
+			EinstellungenUebernehmen();
 
 			try
 			{
@@ -149,11 +150,65 @@ namespace TuerAbschliessen
 				{
 					OrbitSperre.Anwenden(harmony);
 				}
-				Log.LogInfo("Tuer abschliessen: bereit.");
+				Log.LogInfo("Lock Doors: ready.");
 			}
 			catch (Exception ex)
 			{
-				Log.LogError("Tuer abschliessen: Patch fehlgeschlagen - " + ex);
+				Log.LogError("Lock Doors: patching failed - " + ex);
+			}
+		}
+
+		// Bis 1.1.1 hiessen Abschnitte und Schluessel deutsch. BepInEx behaelt
+		// unbekannte Eintraege der cfg als "verwaist" - von dort holen wir die
+		// Werte, setzen sie auf die neuen Eintraege und werfen die alten weg.
+		// Die alten Standard-Beschriftungen werden zu den neuen englischen.
+		private void EinstellungenUebernehmen()
+		{
+			try
+			{
+				var verwaist = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")
+					?.GetValue(base.Config) as Dictionary<ConfigDefinition, string>;
+				if (verwaist == null || verwaist.Count == 0)
+				{
+					return;
+				}
+				var umzug = new (string Abschnitt, string Alt, ConfigEntryBase Neu)[]
+				{
+					("1. Allgemein", "Eingeschaltet", An),
+					("1. Allgemein", "Schluessel noetig", SchluesselNoetig),
+					("1. Allgemein", "Jede Tuer eintretbar", JedeTuerEintretbar),
+					("1. Allgemein", "Eintreten gelingt immer", EintretenGelingtImmer),
+					("1. Allgemein", "Bots duerfen eintreten", BotsTretenEin),
+					("1. Allgemein", "Auch Tueren ohne Schloss abschliessen", AuchOhneSchloss),
+					("1. Allgemein", "Bots respektieren abgeschlossene Tueren", BotsAussperren),
+					("2. Anzeige", "Beschriftung", Beschriftung),
+					("2. Anzeige", "Beschriftung Aufschliessen", BeschriftungAuf),
+					("3. Diagnose", "Protokoll", Protokoll),
+				};
+				int n = 0;
+				foreach (var u in umzug)
+				{
+					var alt = new ConfigDefinition(u.Abschnitt, u.Alt);
+					if (!verwaist.TryGetValue(alt, out string wert))
+					{
+						continue;
+					}
+					verwaist.Remove(alt);
+					// Alte Standardtexte nicht uebernehmen - die neuen sind englisch.
+					if ((u.Neu == Beschriftung && wert == "Abschliessen")
+						|| (u.Neu == BeschriftungAuf && wert == "Aufschliessen"))
+					{
+						continue;
+					}
+					u.Neu.SetSerializedValue(wert);
+					n++;
+				}
+				base.Config.Save();
+				Log.LogInfo("Lock Doors: " + n + " setting(s) taken over from the old German config.");
+			}
+			catch (Exception ex)
+			{
+				Log.LogError("Lock Doors: taking over old settings failed - " + ex);
 			}
 		}
 	}
@@ -223,7 +278,7 @@ namespace TuerAbschliessen
 							if (Plugin.Protokoll.Value && door.Id != _letzteAbgelehnte)
 							{
 								_letzteAbgelehnte = door.Id;
-								Plugin.Log.LogInfo("Ohne Schloss nicht abschliessbar: " + door.Id + " (" + grund + ")");
+								Plugin.Log.LogInfo("Cannot be locked (no lock): " + door.Id + " (" + grund + ")");
 							}
 							return;
 						}
@@ -264,7 +319,7 @@ namespace TuerAbschliessen
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Menueaufbau - " + ex);
+				Plugin.Log.LogError("Lock Doors: building menu - " + ex);
 			}
 		}
 
@@ -288,15 +343,15 @@ namespace TuerAbschliessen
 
 				if (Plugin.Protokoll.Value)
 				{
-					Plugin.Log.LogInfo("Abschliessen gestartet: " + door.Id + " ("
-						+ (string.IsNullOrEmpty(door.KeyId) ? "ohne Schloss" : "Schluessel " + door.KeyId
-							+ (schluessel == null ? ", nicht dabei" : ""))
+					Plugin.Log.LogInfo("Locking started: " + door.Id + " ("
+						+ (string.IsNullOrEmpty(door.KeyId) ? "no lock" : "key " + door.KeyId
+							+ (schluessel == null ? ", not carried" : ""))
 						+ ")");
 				}
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Abschliessen - " + ex);
+				Plugin.Log.LogError("Lock Doors: locking - " + ex);
 			}
 		}
 
@@ -315,13 +370,13 @@ namespace TuerAbschliessen
 
 				if (Plugin.Protokoll.Value)
 				{
-					Plugin.Log.LogInfo("Aufschliessen gestartet: " + door.Id
-						+ " (Klang " + (SchlossBedienung.HatSchlossKlang(door) ? "Zylinder" : "Ersatz") + ")");
+					Plugin.Log.LogInfo("Unlocking started: " + door.Id
+						+ " (sound " + (SchlossBedienung.HatSchlossKlang(door) ? "cylinder" : "substitute") + ")");
 				}
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Aufschliessen - " + ex);
+				Plugin.Log.LogError("Lock Doors: unlocking - " + ex);
 			}
 		}
 

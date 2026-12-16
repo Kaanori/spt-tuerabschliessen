@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — 2026-12-16
+
+- **English**: settings (F12 -> "Lock Doors"), menu entries ("Lock"/"Unlock")
+  and log messages are now in English.
+- Your settings from 1.1.1 or older are taken over automatically from the old
+  German entries; the old entries are removed from the config file. Old default
+  labels "Abschliessen"/"Aufschliessen" become "Lock"/"Unlock"; your own labels
+  are kept.
+
 ## 1.1.1 — 2026-11-03
 
 - Locking now sounds like unlocking and uses the same hand animation (key in

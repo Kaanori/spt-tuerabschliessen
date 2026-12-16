@@ -130,7 +130,7 @@ namespace TuerAbschliessen
 			{
 				if (Plugin.Protokoll.Value)
 				{
-					Plugin.Log.LogInfo("Abschliessen abgebrochen: " + tuer.Id + " ist inzwischen " + zustand);
+					Plugin.Log.LogInfo("Locking cancelled: " + tuer.Id + " is now " + zustand);
 				}
 				yield break;
 			}
@@ -144,9 +144,9 @@ namespace TuerAbschliessen
 
 			if (Plugin.Protokoll.Value)
 			{
-				Plugin.Log.LogInfo("Abgeschlossen: " + tuer.Id + " ("
-					+ (string.IsNullOrEmpty(tuer.KeyId) ? "ohne Schloss" : "Schluessel " + tuer.KeyId)
-					+ ", Klang " + (HatSchlossKlang(tuer) ? "Zylinder" : "Ersatz") + ")");
+				Plugin.Log.LogInfo("Locked: " + tuer.Id + " ("
+					+ (string.IsNullOrEmpty(tuer.KeyId) ? "no lock" : "key " + tuer.KeyId)
+					+ ", sound " + (HatSchlossKlang(tuer) ? "cylinder" : "substitute") + ")");
 			}
 		}
 
@@ -271,14 +271,14 @@ namespace TuerAbschliessen
 				if (Plugin.Protokoll.Value)
 				{
 					Plugin.Log.LogInfo(_vorlage == null
-						? "Ersatzklang: kein klingender Schliesszylinder auf dieser Karte."
-						: "Ersatzklang: Zylinder von " + (_vorlage.transform.parent != null ? _vorlage.transform.parent.name : _vorlage.name)
-							+ " (" + bester + " Tueren klingen so).");
+						? "Substitute sound: no lock cylinder with a sound on this map."
+						: "Substitute sound: cylinder of " + (_vorlage.transform.parent != null ? _vorlage.transform.parent.name : _vorlage.name)
+							+ " (" + bester + " doors sound like this).");
 				}
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Ersatzklang suchen - " + ex);
+				Plugin.Log.LogError("Lock Doors: searching substitute sound - " + ex);
 			}
 			return _vorlage;
 		}
@@ -310,7 +310,7 @@ namespace TuerAbschliessen
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Door.Interact - " + ex);
+				Plugin.Log.LogError("Lock Doors: Door.Interact - " + ex);
 			}
 			return true;
 		}

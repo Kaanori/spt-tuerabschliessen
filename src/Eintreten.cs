@@ -86,8 +86,8 @@ namespace TuerAbschliessen
 					eintrag.Disabled = !door.Operatable;
 					if (Plugin.Protokoll.Value)
 					{
-						Plugin.Log.LogInfo("Eintreten freigeschaltet an " + door.Id
-							+ " (Zustand " + door.DoorState + ")");
+						Plugin.Log.LogInfo("Breach enabled at " + door.Id
+							+ " (state " + door.DoorState + ")");
 					}
 					break;
 				}
@@ -99,7 +99,7 @@ namespace TuerAbschliessen
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Eintreten-Menue - " + ex);
+				Plugin.Log.LogError("Lock Doors: breach menu - " + ex);
 			}
 		}
 	}
@@ -142,7 +142,7 @@ namespace TuerAbschliessen
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Eintreten-Ergebnis - " + ex);
+				Plugin.Log.LogError("Lock Doors: breach result - " + ex);
 			}
 		}
 	}

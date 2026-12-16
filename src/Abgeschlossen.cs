@@ -152,7 +152,7 @@ namespace TuerAbschliessen
 				_freigabeBis.Remove(tuer);
 				if (Plugin.Protokoll.Value)
 				{
-					Plugin.Log.LogInfo("Tuer " + tuer.Id + " ist wieder " + zustand + " - nicht mehr gesperrt.");
+					Plugin.Log.LogInfo("Door " + tuer.Id + " is " + zustand + " again - no longer locked.");
 				}
 			}
 		}
@@ -170,7 +170,7 @@ namespace TuerAbschliessen
 				return;
 			}
 			_letzteMeldung[tuer] = Time.time;
-			Plugin.Log.LogInfo("Abgewiesen an " + tuer.Id + ": " + was + " - Aufrufer: " + Aufrufer());
+			Plugin.Log.LogInfo("Refused at " + tuer.Id + ": " + was + " - caller: " + Aufrufer());
 		}
 
 		// Die ersten fremden Aufrufer - zeigt beim Test, WER es versucht
@@ -234,34 +234,34 @@ namespace TuerAbschliessen
 			Type typ = tuer.GetType();
 			if (typ != typeof(Door) && typ != typeof(SlidingDoor))
 			{
-				grund = "Typ " + typ.Name;
+				grund = "type " + typ.Name;
 				return false;
 			}
 			if (!tuer.Operatable || tuer.NoInteractionsAllowed || tuer.IsBroken
 				|| !tuer.enabled || !tuer.gameObject.activeInHierarchy)
 			{
-				grund = "nicht bedienbar";
+				grund = "not operable";
 				return false;
 			}
 			if (tuer.specificInteractionContext != ESpecificInteractionContext.None)
 			{
-				grund = "Sonderkontext " + tuer.specificInteractionContext;
+				grund = "special context " + tuer.specificInteractionContext;
 				return false;
 			}
 			if (tuer.InitialDoorState == EDoorState.Locked)
 			{
-				grund = "vom Spiel ohne Schluessel verriegelt";
+				grund = "locked by the game without a key";
 				return false;
 			}
 			if (tuer.TriggersMap != null && tuer.TriggersMap.Length > 0)
 			{
-				grund = "loest Trigger aus";
+				grund = "fires a trigger";
 				return false;
 			}
 			SkriptTuerenSammeln();
 			if (_skriptTueren.Contains(tuer) || (!string.IsNullOrEmpty(tuer.Id) && _skriptTuerIds.Contains(tuer.Id)))
 			{
-				grund = "von einem Skript gesteuert";
+				grund = "controlled by a script";
 				return false;
 			}
 			grund = null;
@@ -315,13 +315,13 @@ namespace TuerAbschliessen
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError("Tuer abschliessen: Skript-Tueren suchen - " + ex);
+				Plugin.Log.LogError("Lock Doors: searching script doors - " + ex);
 			}
 			_skriptTueren = tueren;
 			_skriptTuerIds = ids;
 			if (Plugin.Protokoll.Value)
 			{
-				Plugin.Log.LogInfo("Skript-Tueren in diesem Raid: " + tueren.Count + " (+ " + ids.Count + " Trigger-Ids) - ohne Schloss nicht abschliessbar.");
+				Plugin.Log.LogInfo("Script doors in this raid: " + tueren.Count + " (+ " + ids.Count + " trigger ids) - cannot be locked without a lock.");
 			}
 		}
 
@@ -505,12 +505,12 @@ namespace TuerAbschliessen
 				: AccessTools.Method(typ, "CanForceUnlock", new Type[] { typeof(Door) });
 			if (ziel == null || ziel.ReturnType != typeof(bool))
 			{
-				Plugin.Log.LogWarning("Tuer abschliessen: ORBIT geladen, aber MultiStepAccess.CanForceUnlock(Door) nicht gefunden - "
-					+ "die Sperre an der Tuer greift trotzdem, ORBIT plant nur weiter Wege hindurch.");
+				Plugin.Log.LogWarning("Lock Doors: ORBIT loaded, but MultiStepAccess.CanForceUnlock(Door) not found - "
+					+ "the door lock still holds, ORBIT just keeps planning paths through it.");
 				return;
 			}
 			harmony.Patch(ziel, postfix: new HarmonyMethod(typeof(OrbitSperre), nameof(Nachher)));
-			Plugin.Log.LogInfo("Tuer abschliessen: ORBIT erkannt - abgeschlossene Tueren sind fuer ORBIT tabu.");
+			Plugin.Log.LogInfo("Lock Doors: ORBIT detected - locked doors are off limits for ORBIT.");
 		}
 
 		internal static void Nachher(Door door, ref bool __result)
